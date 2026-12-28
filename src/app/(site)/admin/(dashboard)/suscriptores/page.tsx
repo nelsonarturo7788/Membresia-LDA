@@ -1,7 +1,9 @@
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import Link from 'next/link';
 import { SuspendButton } from './SuspendButton';
+import { AddMemberButton } from './AddMemberButton';
 import { Pagination, pageSlice, readPage } from '@/components/admin/Pagination';
 import { countMembershipStates, getMembershipState, MEMBERSHIP_STATE_LABEL, type MembershipState } from '@/lib/membership';
 
@@ -15,8 +17,16 @@ const STATE_BADGE: Record<MembershipState, { box: string; dot: string }> = {
 
 export const revalidate = 0;
 
-export default async function AdminSuscriptoresPage({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
-  const { pagina } = await searchParams;
+type Group = 'epayco' | 'manual';
+
+/** Miembro sin ePayco: agregado a mano desde el panel y sin un pago de ePayco vinculado. */
+function groupOf(m: { source?: string | null; epayco_subscription_id?: string | null }): Group {
+  return m.source === 'manual' && !m.epayco_subscription_id ? 'manual' : 'epayco';
+}
+
+export default async function AdminSuscriptoresPage({ searchParams }: { searchParams: Promise<{ pagina?: string; grupo?: string }> }) {
+  const { pagina, grupo } = await searchParams;
+  const group: Group = grupo === 'manual' ? 'manual' : 'epayco';
   // Fetch memberships joined with profiles
   const { data: memberships, error } = await supabaseAdmin
     .from('memberships')
@@ -25,8 +35,13 @@ export default async function AdminSuscriptoresPage({ searchParams }: { searchPa
 
   // Estadísticas
   // Al día = pagada y vigente; Pendientes de pago = vencida o cobro fallido; Suspendidas = por un admin
-  const counts = countMembershipStates(memberships || []);
-  const view = pageSlice(memberships || [], readPage(pagina), 20);
+  type Row = NonNullable<typeof memberships>[number];
+  const byGroup: Record<Group, Row[]> = { epayco: [], manual: [] };
+  for (const m of memberships || []) byGroup[groupOf(m)].push(m);
+  const rows = byGroup[group];
+  const counts = countMembershipStates(rows);
+  const view = pageSlice(rows, readPage(pagina), 20);
+  const isManual = group === 'manual';
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 pb-10">
@@ -37,6 +52,9 @@ export default async function AdminSuscriptoresPage({ searchParams }: { searchPa
           <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
             Gestiona los miembros de la plataforma y el estado de sus membresías.
           </p>
+          <div className="mt-4">
+            <AddMemberButton />
+          </div>
         </div>
         {/* Stats bar */}
         <div className="flex flex-wrap items-center gap-5 sm:gap-6">
@@ -57,11 +75,36 @@ export default async function AdminSuscriptoresPage({ searchParams }: { searchPa
         </div>
       </div>
 
+      {/* Grupos: los que pagan por ePayco y los agregados a mano */}
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Grupo de suscriptores">
+        {([
+          { key: 'epayco', label: 'Vinculados a ePayco', icon: 'credit_card', href: '/admin/suscriptores' },
+          { key: 'manual', label: 'Sin ePayco', icon: 'volunteer_activism', href: '/admin/suscriptores?grupo=manual' },
+        ] as const).map((t) => {
+          const active = group === t.key;
+          return (
+            <Link
+              key={t.key}
+              href={t.href}
+              role="tab"
+              aria-selected={active}
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-label-md font-bold transition ${
+                active ? 'border-primary bg-primary text-white' : 'border-outline-variant/50 bg-surface-container-lowest/80 text-on-surface-variant hover:bg-surface-container'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[18px]">{t.icon}</span>
+              {t.label}
+              <span className={`rounded-full px-2 py-0.5 text-[12px] ${active ? 'bg-white/20' : 'bg-surface-container-high'}`}>{byGroup[t.key].length}</span>
+            </Link>
+          );
+        })}
+      </div>
+
       {error ? (
         <div className="p-4 bg-error-container text-on-error-container rounded-xl">
           Error cargando suscriptores: {error.message}
         </div>
-      ) : memberships && memberships.length > 0 ? (
+      ) : rows.length > 0 ? (
         <div className="bg-surface-container-lowest/90 backdrop-blur-xl rounded-3xl shadow-sm border border-outline-variant/30 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -70,7 +113,7 @@ export default async function AdminSuscriptoresPage({ searchParams }: { searchPa
                   <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Paciente</th>
                   <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Estado</th>
                   <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Vence / Venció</th>
-                  <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider hidden md:table-cell">Ref. ePayco</th>
+                  <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider hidden md:table-cell">{isManual ? 'Motivo' : 'Ref. ePayco'}</th>
                   <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Acción</th>
                 </tr>
               </thead>
@@ -121,14 +164,21 @@ export default async function AdminSuscriptoresPage({ searchParams }: { searchPa
                         )}
                       </td>
 
-                      {/* Ref. ePayco */}
+                      {/* Ref. ePayco o motivo */}
                       <td className="p-4 hidden md:table-cell">
+                        {isManual ? (
+                          <div className="max-w-[220px]">
+                            <p className="font-body-sm text-on-surface">{sub.manual_reason || 'Sin motivo'}</p>
+                            {sub.added_by && <p className="font-label-xs text-on-surface-variant">Por {sub.added_by}</p>}
+                          </div>
+                        ) : (
                         <span className="font-mono text-xs text-on-surface-variant bg-surface-container px-2 py-1 rounded">
                           {sub.epayco_subscription_id ? 
                             `...${sub.epayco_subscription_id.slice(-8)}` : 
                             'N/A'
                           }
                         </span>
+                        )}
                       </td>
 
                       {/* Acción */}
@@ -142,12 +192,14 @@ export default async function AdminSuscriptoresPage({ searchParams }: { searchPa
             </table>
           </div>
           <div className="border-t border-outline-variant/30 px-4 py-2">
-            <Pagination basePath="/admin/suscriptores" page={view.page} totalPages={view.totalPages} total={view.total} pageSize={20} label="suscriptores" />
+            <Pagination basePath="/admin/suscriptores" params={{ grupo: isManual ? 'manual' : undefined }} page={view.page} totalPages={view.totalPages} total={view.total} pageSize={20} label="suscriptores" />
           </div>
           {/* Footer de la tabla */}
           <div className="px-4 py-3 bg-surface-container/30 border-t border-outline-variant/30 text-right">
             <p className="font-label-xs text-on-surface-variant">
-              Los estados se actualizan automáticamente con los avisos de ePayco (ver Pagos ePayco). Para detener cobros, gestiona la suscripción en el panel de ePayco.
+              {isManual
+                ? 'Miembros con acceso dado desde el panel, sin cobros en ePayco. Su acceso termina en la fecha de vencimiento; para darles más tiempo, agrégalos de nuevo con el mismo correo.'
+                : 'Los estados se actualizan automáticamente con los avisos de ePayco (ver Pagos ePayco). Para detener cobros, gestiona la suscripción en el panel de ePayco.'}
             </p>
           </div>
         </div>
@@ -156,9 +208,11 @@ export default async function AdminSuscriptoresPage({ searchParams }: { searchPa
           <div className="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-4 text-secondary">
             <span className="material-symbols-outlined text-[32px]">groups</span>
           </div>
-          <h3 className="font-title-lg text-on-surface font-bold">Aún no hay suscriptores</h3>
+          <h3 className="font-title-lg text-on-surface font-bold">{isManual ? 'Aún no hay miembros sin ePayco' : 'Aún no hay suscriptores'}</h3>
           <p className="text-body-md text-on-surface-variant mt-2 max-w-md">
-            Cuando tus pacientes compren la membresía, aparecerán aquí automáticamente.
+            {isManual
+              ? 'Usa “Agregar miembro” para dar acceso a alguien que no paga por ePayco: cortesías, pacientes de terapia, pagos por fuera…'
+              : 'Cuando tus pacientes compren la membresía, aparecerán aquí automáticamente.'}
           </p>
         </div>
       )}

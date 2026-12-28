@@ -5,6 +5,8 @@ interface SendWelcomeSubscriberEmailParams {
   name: string;
   password?: string;
   isNewUser?: boolean;
+  /** Acceso otorgado a mano desde el panel (sin pago en ePayco): fecha hasta la que tiene acceso, ya formateada. */
+  manualUntil?: string;
 }
 
 export async function sendWelcomeSubscriberEmail({
@@ -12,6 +14,7 @@ export async function sendWelcomeSubscriberEmail({
   name,
   password,
   isNewUser = true,
+  manualUntil,
 }: SendWelcomeSubscriberEmailParams) {
   const smtpUser = process.env.SMTP_USER;
   const smtpPass = process.env.SMTP_PASS;
@@ -67,7 +70,11 @@ export async function sendWelcomeSubscriberEmail({
                   ¡Hola, ${displayName}! 👋
                 </p>
                 <p style="font-size: 15px; color: #4a5568; margin-bottom: 24px;">
-                  ¡Queremos darte una cálida bienvenida a nuestra comunidad! Tu pago ha sido confirmado con éxito y tu <strong>Membresía Premium</strong> ya se encuentra activa.
+                  ${
+                    manualUntil
+                      ? `¡Queremos darte una cálida bienvenida a nuestra comunidad! El equipo de Libre de Ansiedad te ha dado acceso a la <strong>Membresía Premium</strong>, activa hasta el <strong>${manualUntil}</strong>.`
+                      : '¡Queremos darte una cálida bienvenida a nuestra comunidad! Tu pago ha sido confirmado con éxito y tu <strong>Membresía Premium</strong> ya se encuentra activa.'
+                  }
                 </p>
 
                 ${

@@ -96,6 +96,7 @@ const API_RULES: [RegExp, AdminSection[]][] = [
   [/^\/api\/admin\/upload(\/|$)/, CONTENT_SECTIONS],
   [/^\/api\/admin\/settings(\/|$)/, ['configuracion']],
   [/^\/api\/admin\/toggle-member(\/|$)/, ['suscriptores']],
+  [/^\/api\/admin\/add-member(\/|$)/, ['suscriptores']],
   [/^\/api\/admin\/admins(\/|$)/, ['administradores']],
 ];
 
