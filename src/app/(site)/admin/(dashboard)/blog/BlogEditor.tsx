@@ -6,6 +6,13 @@ import Link from 'next/link';
 import { marked } from 'marked';
 import SeoPanel, { type SeoValues } from '@/components/admin/SeoPanel';
 import { MediaField } from '@/components/admin/MediaLibrary';
+import dynamic from 'next/dynamic';
+import { hasComplexHtml } from '@/components/admin/VisualEditor';
+
+const VisualEditor = dynamic(() => import('@/components/admin/VisualEditor'), {
+  ssr: false,
+  loading: () => <div className="h-[520px] animate-pulse rounded-2xl border border-black/10 bg-neutral-50" />,
+});
 
 export interface BlogFormValues {
   id?: string;
@@ -28,21 +35,33 @@ function slugify(text: string) {
 
 export default function BlogEditor({ initial, categories }: { initial?: BlogFormValues; categories: string[] }) {
   const router = useRouter();
-  const [v, setV] = useState<BlogFormValues>(
-    initial || {
+  const [v, setV] = useState<BlogFormValues>(() => {
+    // Los artículos viejos escritos en Markdown se pasan a HTML para abrirlos en el editor visual
+    if (initial?.body_format === 'markdown') {
+      return { ...initial, body: marked.parse(initial.body || '', { async: false }) as string, body_format: 'html' };
+    }
+    return initial || {
       title: '',
       slug: '',
       excerpt: '',
       body: '',
-      body_format: 'markdown',
+      body_format: 'html',
       cover_image: '',
       category: '',
       tags: '',
       status: 'draft',
       published_at: '',
       seo: { keyphrase: '', title: '', description: '', noindex: false },
-    }
-  );
+    };
+  });
+  // Editor visual por defecto. Los artículos con elementos especiales (videos, tablas... de
+  // WordPress) abren en modo HTML para no perder nada.
+  const [mode, setMode] = useState<'visual' | 'html'>(() => (hasComplexHtml(v.body) ? 'html' : 'visual'));
+  const switchMode = (next: 'visual' | 'html') => {
+    if (next === mode) return;
+    if (next === 'visual' && hasComplexHtml(v.body) && !confirm('Este artículo tiene elementos especiales (videos, tablas o diseño de WordPress) que el editor visual podría quitar al guardar. ¿Abrirlo igual en el editor visual?')) return;
+    setMode(next);
+  };
   const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug));
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
@@ -145,24 +164,28 @@ export default function BlogEditor({ initial, categories }: { initial?: BlogForm
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className={label}>Contenido</label>
           <div className="flex gap-1 rounded-full border border-black/10 p-1 text-xs font-semibold">
-            {(['markdown', 'html'] as const).map((f) => (
-              <button key={f} type="button" onClick={() => set({ body_format: f })} className={`rounded-full px-3 py-1 ${v.body_format === f ? 'bg-[#133a73] text-white' : 'text-neutral-600'}`}>
-                {f === 'markdown' ? 'Texto (Markdown)' : 'HTML'}
+            {(['visual', 'html'] as const).map((m) => (
+              <button key={m} type="button" onClick={() => switchMode(m)} className={`rounded-full px-3 py-1 ${mode === m ? 'bg-[#133a73] text-white' : 'text-neutral-600'}`}>
+                {m === 'visual' ? 'Editor visual' : 'HTML (avanzado)'}
               </button>
             ))}
           </div>
         </div>
-        <textarea
-          value={v.body}
-          onChange={(e) => set({ body: e.target.value })}
-          spellCheck={v.body_format === 'markdown'}
-          className={`h-[520px] w-full resize-y rounded-2xl border border-black/10 p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#133a73]/40 ${v.body_format === 'html' ? 'bg-[#0f172a] font-mono text-xs text-slate-100' : 'bg-neutral-50'}`}
-          placeholder={v.body_format === 'markdown' ? '## Subtítulo (H2)\n\nTexto del párrafo…\n\n### Subtítulo (H3)\n\n- Punto 1\n- Punto 2' : '<h2>Subtítulo</h2>\n<p>Texto…</p>'}
-        />
+        {mode === 'visual' ? (
+          <VisualEditor key={v.id || 'nuevo'} value={v.body} onChange={(body) => set({ body, body_format: 'html' })} />
+        ) : (
+          <textarea
+            value={v.body}
+            onChange={(e) => set({ body: e.target.value, body_format: 'html' })}
+            spellCheck={false}
+            className="h-[520px] w-full resize-y rounded-2xl border border-black/10 bg-[#0f172a] p-4 font-mono text-xs leading-relaxed text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#133a73]/40"
+            placeholder={'<h2>Subtítulo</h2>\n<p>Texto…</p>'}
+          />
+        )}
         <p className="text-[11px] text-neutral-500">
-          {v.body_format === 'markdown'
-            ? 'Usa ## para un subtítulo H2, ### para H3, **negrita**, - para listas y [texto](enlace) para enlaces. El título del artículo ya es el H1.'
-            : 'Los artículos importados de WordPress vienen en HTML. Al publicar se quitan los scripts y anuncios.'}
+          {mode === 'visual'
+            ? 'Escribe como en Word: selecciona el texto y usa los botones para subtítulos, negritas, listas y enlaces. También puedes pegar desde Word o Google Docs. El título del artículo ya es el título principal.'
+            : 'Modo para expertos o artículos importados de WordPress. Al publicar se quitan los scripts y anuncios.'}
         </p>
       </section>
 
@@ -173,7 +196,7 @@ export default function BlogEditor({ initial, categories }: { initial?: BlogForm
           `<h1>${v.title}</h1>`,
           // La imagen destacada cuenta como imagen del artículo (como en Yoast/WordPress)
           v.cover_image ? `<img src="${v.cover_image}" alt="${v.seo.keyphrase || v.title}">` : '',
-          v.body_format === 'html' ? v.body : (marked.parse(v.body || '', { async: false }) as string),
+          v.body,
         ].join('\n')}
         fallbackTitle={v.title}
         fallbackDescription={v.excerpt}
