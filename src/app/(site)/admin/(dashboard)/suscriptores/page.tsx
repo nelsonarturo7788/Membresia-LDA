@@ -24,14 +24,40 @@ function groupOf(m: { source?: string | null; epayco_subscription_id?: string | 
   return m.source === 'manual' && !m.epayco_subscription_id ? 'manual' : 'epayco';
 }
 
+const BOGOTA_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' });
+const BOGOTA_SHORT = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+/** "Hoy", "Ayer", "Hace N días"... contando días calendario en hora de Colombia. */
+function relativeDay(iso: string): string {
+  const days = Math.round((Date.parse(BOGOTA_DAY.format(new Date())) - Date.parse(BOGOTA_DAY.format(new Date(iso)))) / 86400000);
+  if (days <= 0) return 'Hoy';
+  if (days === 1) return 'Ayer';
+  if (days < 30) return `Hace ${days} días`;
+  const months = Math.floor(days / 30);
+  return months < 12 ? `Hace ${months} ${months === 1 ? 'mes' : 'meses'}` : 'Hace más de un año';
+}
+
+/** Último inicio de sesión de cada usuario (Supabase Auth), por id. Si falla, la columna queda vacía. */
+async function lastSignIns(): Promise<Map<string, string | null>> {
+  const map = new Map<string, string | null>();
+  const perPage = 1000;
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
+    if (error || !data) break;
+    for (const u of data.users) map.set(u.id, u.last_sign_in_at ?? null);
+    if (data.users.length < perPage) break;
+  }
+  return map;
+}
+
 export default async function AdminSuscriptoresPage({ searchParams }: { searchParams: Promise<{ pagina?: string; grupo?: string }> }) {
   const { pagina, grupo } = await searchParams;
   const group: Group = grupo === 'manual' ? 'manual' : 'epayco';
   // Fetch memberships joined with profiles
-  const { data: memberships, error } = await supabaseAdmin
-    .from('memberships')
-    .select('*, profiles(email, full_name)')
-    .order('created_at', { ascending: false });
+  const [{ data: memberships, error }, signIns] = await Promise.all([
+    supabaseAdmin.from('memberships').select('*, profiles(email, full_name)').order('created_at', { ascending: false }),
+    lastSignIns().catch(() => new Map<string, string | null>()),
+  ]);
 
   // Estadísticas
   // Al día = pagada y vigente; Pendientes de pago = vencida o cobro fallido; Suspendidas = por un admin
@@ -112,8 +138,9 @@ export default async function AdminSuscriptoresPage({ searchParams }: { searchPa
                 <tr className="bg-surface-container/50 border-b border-outline-variant/30">
                   <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Paciente</th>
                   <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Estado</th>
-                  <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Vence / Venció</th>
-                  <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider hidden md:table-cell">{isManual ? 'Motivo' : 'Ref. ePayco'}</th>
+                  <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider whitespace-nowrap">Vence</th>
+                  <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider hidden lg:table-cell">Último ingreso</th>
+                  <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider hidden md:table-cell whitespace-nowrap">{isManual ? 'Motivo' : 'Ref. ePayco'}</th>
                   <th className="p-4 font-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Acción</th>
                 </tr>
               </thead>
@@ -147,7 +174,7 @@ export default async function AdminSuscriptoresPage({ searchParams }: { searchPa
 
                       {/* Estado */}
                       <td className="p-4">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-xs font-bold border ${STATE_BADGE[state].box}`}>
+                        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full font-label-xs font-bold border ${STATE_BADGE[state].box}`}>
                           <span className={`w-2 h-2 rounded-full ${STATE_BADGE[state].dot}`}></span>
                           {MEMBERSHIP_STATE_LABEL[state]}
                         </span>
@@ -156,12 +183,34 @@ export default async function AdminSuscriptoresPage({ searchParams }: { searchPa
                       {/* Vencimiento */}
                       <td className="p-4 font-body-sm text-on-surface-variant">
                         {sub.current_period_end ? (
-                          <span className={isExpired ? 'text-error font-semibold' : ''}>
-                            {format(new Date(sub.current_period_end), "dd 'de' MMMM, yyyy", { locale: es })}
+                          <span className={`whitespace-nowrap ${isExpired ? 'text-error font-semibold' : ''}`}>
+                            {format(new Date(sub.current_period_end), 'd MMM yyyy', { locale: es })}
                           </span>
                         ) : (
                           'N/A'
                         )}
+                      </td>
+
+                      {/* Último ingreso */}
+                      <td className="p-4 hidden lg:table-cell">
+                        {(() => {
+                          if (!signIns.has(sub.user_id)) return <span className="font-body-sm text-on-surface-variant">—</span>;
+                          const last = signIns.get(sub.user_id);
+                          if (!last) {
+                            return (
+                              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-1 font-label-xs font-bold text-amber-800">
+                                <span className="material-symbols-outlined text-[14px]">schedule</span>
+                                Nunca ha entrado
+                              </span>
+                            );
+                          }
+                          return (
+                            <div>
+                              <p className="font-body-sm font-semibold text-on-surface whitespace-nowrap">{relativeDay(last)}</p>
+                              <p className="font-label-xs text-on-surface-variant whitespace-nowrap">{BOGOTA_SHORT.format(new Date(last))}</p>
+                            </div>
+                          );
+                        })()}
                       </td>
 
                       {/* Ref. ePayco o motivo */}
