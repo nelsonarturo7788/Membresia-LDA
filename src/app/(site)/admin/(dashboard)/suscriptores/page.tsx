@@ -38,26 +38,31 @@ function relativeDay(iso: string): string {
 }
 
 /** Último inicio de sesión de cada usuario (Supabase Auth), por id. Si falla, la columna queda vacía. */
-async function lastSignIns(): Promise<Map<string, string | null>> {
+async function lastSignIns(): Promise<{ map: Map<string, string | null>; error: string | null }> {
   const map = new Map<string, string | null>();
   const perPage = 1000;
-  for (let page = 1; page <= 20; page++) {
-    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
-    if (error || !data) break;
-    for (const u of data.users) map.set(u.id, u.last_sign_in_at ?? null);
-    if (data.users.length < perPage) break;
+  try {
+    for (let page = 1; page <= 20; page++) {
+      const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
+      if (error || !data) return { map, error: error?.message || 'sin respuesta' };
+      for (const u of data.users) map.set(u.id, u.last_sign_in_at ?? null);
+      if (data.users.length < perPage) break;
+    }
+  } catch (err) {
+    return { map, error: err instanceof Error ? err.message : 'error desconocido' };
   }
-  return map;
+  return { map, error: null };
 }
 
 export default async function AdminSuscriptoresPage({ searchParams }: { searchParams: Promise<{ pagina?: string; grupo?: string }> }) {
   const { pagina, grupo } = await searchParams;
   const group: Group = grupo === 'manual' ? 'manual' : 'epayco';
   // Fetch memberships joined with profiles
-  const [{ data: memberships, error }, signIns] = await Promise.all([
+  const [{ data: memberships, error }, signInData] = await Promise.all([
     supabaseAdmin.from('memberships').select('*, profiles(email, full_name)').order('created_at', { ascending: false }),
-    lastSignIns().catch(() => new Map<string, string | null>()),
+    lastSignIns(),
   ]);
+  const signIns = signInData.map;
 
   // Estadísticas
   // Al día = pagada y vigente; Pendientes de pago = vencida o cobro fallido; Suspendidas = por un admin
@@ -243,6 +248,11 @@ export default async function AdminSuscriptoresPage({ searchParams }: { searchPa
           <div className="border-t border-outline-variant/30 px-4 py-2">
             <Pagination basePath="/admin/suscriptores" params={{ grupo: isManual ? 'manual' : undefined }} page={view.page} totalPages={view.totalPages} total={view.total} pageSize={20} label="suscriptores" />
           </div>
+          {signInData.error && (
+            <p className="px-4 py-2 border-t border-outline-variant/30 font-label-xs text-amber-800 bg-amber-50">
+              No se pudo leer el último ingreso: {signInData.error}
+            </p>
+          )}
           {/* Footer de la tabla */}
           <div className="px-4 py-3 bg-surface-container/30 border-t border-outline-variant/30 text-right">
             <p className="font-label-xs text-on-surface-variant">
