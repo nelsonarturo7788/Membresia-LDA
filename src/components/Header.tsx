@@ -2,12 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { LOGO_SVG } from './inicio-propuesta/logoSvg';
 import { useEffect, useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase';
 import SignOutButton from '@/components/SignOutButton';
 import { EPAYCO_PLAN_URL } from '@/lib/membership';
 import { Icon, type IconName } from './ui/Icon';
 import { TextSizeControl } from './ui/TextSizeControl';
+
+/** Logo animado para el encabezado (ids propios para no chocar con el de la portada). */
+const HEADER_LOGO_SVG = LOGO_SVG.replaceAll('lp-c', 'lph-c');
 
 const NAV: { href: string; label: string; icon: IconName; match: (p: string) => boolean; mobileOnly?: boolean }[] = [
   { href: '/', label: 'Inicio', icon: 'home', match: (p) => p === '/' },
@@ -22,6 +26,7 @@ const NAV: { href: string; label: string; icon: IconName; match: (p: string) => 
 export function Header() {
   const pathname = usePathname();
   const isHome = pathname === '/';
+  const animatedLogo = pathname === '/inicio-propuesta';
   const [isScrolled, setIsScrolled] = useState(false);
   const [homeRevealed, setHomeRevealed] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ email?: string } | null>(null);
@@ -86,7 +91,11 @@ export function Header() {
       <div className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         {/* Logo */}
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Libre de Ansiedad, ir al inicio">
-          <img src="/logo-mark.png" alt="" className="h-[40px] w-auto" />
+          {animatedLogo && (
+            // Propuesta de inicio en el celular: el logo completo se dibuja animado
+            <span className="block w-[138px] sm:hidden" dangerouslySetInnerHTML={{ __html: HEADER_LOGO_SVG }} />
+          )}
+          <img src="/logo-mark.png" alt="" className={`h-[40px] w-auto ${animatedLogo ? 'hidden sm:block' : ''}`} />
           <span className="hidden font-display text-[20px] leading-none whitespace-nowrap text-ink sm:block">
             Libre de Ansiedad
           </span>
