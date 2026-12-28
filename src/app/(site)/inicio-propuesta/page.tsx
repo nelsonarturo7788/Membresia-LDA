@@ -1,4 +1,6 @@
 import { HeroPropuesta } from '@/components/inicio-propuesta/HeroPropuesta';
+import { HistoriaNelson } from '@/components/inicio-propuesta/HistoriaNelson';
+import { QueHacemos } from '@/components/inicio-propuesta/QueHacemos';
 import { FAQSection } from '@/components/FAQSection';
 import TherapyCTA from '@/components/TherapyCTA';
 import Link from 'next/link';
@@ -135,50 +137,16 @@ export default async function InicioPropuesta() {
     <>
       <div className="relative overflow-hidden bg-[linear-gradient(180deg,#f7f5f0_0%,#eef5f1_16%,#f7f5f0_30%,#edf3f8_46%,#f3eff7_62%,#eef5f1_80%,#f7f5f0_100%)]">
 
-      {/* 1. Primer pantallazo (intro + portada en uno): el logo se forma a la izquierda y Nelson llega desde la derecha */}
+      {/* 1. Portada: "Supera la ansiedad sin medicinas" (boceto de Nicolás) */}
       <HeroPropuesta />
 
-      {/* 2. Nelson: quién está detrás */}
-      <section id="quien-soy" className="relative scroll-mt-24 overflow-hidden px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-        {/* Bloque del texto + foto. La foto solo ocupa la altura de este bloque (no la de las cifras). */}
-        <div className="relative">
-          {/* Foto a sangre a la derecha: desvanecida hacia el texto y arriba/abajo */}
-          <div aria-hidden="true" className="absolute inset-y-0 right-[-2.5rem] hidden w-[42%] [mask-image:linear-gradient(180deg,transparent_0%,#000_14%,#000_84%,transparent_100%)] lg:block">
-            <img
-              src="/nelson-quien-soy.jpg"
-              alt=""
-              className="h-full w-full object-cover object-[58%_center] [mask-image:linear-gradient(90deg,transparent_0%,#000_16%)]"
-            />
-          </div>
+      {/* 2. "Yo superé la ansiedad…": la historia de Nelson (boceto de Nicolás) */}
+      <HistoriaNelson />
 
-          <div className="relative mx-auto flex max-w-[1240px] flex-col lg:block">
-            <Reveal className="max-w-[640px] lg:py-6">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-calm">Quién está detrás</p>
-              <h2 className="mt-4 font-display text-[2rem] leading-tight text-ink sm:text-[2.6rem]">
-                Nelson Arturo, psicólogo especialista en ansiedad que también la vivió
-              </h2>
-              <blockquote className="mt-5 font-display text-[1.45rem] leading-snug text-ink sm:text-[1.75rem]">
-                “Soy psicólogo, especialista en el tratamiento de la ansiedad, pero también fui uno de los afectados.
-                Quiero ayudarte a que seas una persona mucho más fuerte, inteligente y calmada para que seas libre y
-                reemprendas tus sueños.”
-              </blockquote>
-              <p className="mt-6 font-semibold text-ink">
-                Nelson Arturo <span className="font-normal text-body">· Psicólogo especialista en ansiedad, fundador</span>
-              </p>
-            </Reveal>
+      {/* 3. ¿Qué hacemos? Psicología en línea + tarjeta de la membresía (boceto de Nicolás) */}
+      <QueHacemos />
 
-            {/* En el celular: la foto arriba del texto */}
-            <img
-              src="/nelson-quien-soy.jpg"
-              alt="Psic. Nelson Arturo"
-              className="-order-1 mx-auto mb-8 aspect-[4/5] w-full max-w-md object-cover object-[70%_center] [mask-image:radial-gradient(ellipse_at_center,#000_45%,transparent_71%)] lg:hidden"
-            />
-          </div>
-        </div>
-
-      </section>
-
-      {/* 3. Qué es Libre de Ansiedad: el centro y sus dos formas de acompañar */}
+      {/* 4. Quiénes somos: Qué es Libre de Ansiedad: el centro y sus dos formas de acompañar */}
       <section id="que-es" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-[1240px]">
           <Reveal>
@@ -236,7 +204,29 @@ export default async function InicioPropuesta() {
         </dl>
       </section>
 
-      {/* 4. Qué incluye */}
+      {/* 5. Testimonios */}
+      <section className="px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
+        <div className="mx-auto max-w-[1240px]">
+          <Reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <SectionHeading
+              eyebrow="Historias reales"
+              title="Lo que dicen nuestros pacientes"
+            />
+            <Link
+              href="/testimonios"
+              className="inline-flex h-14 shrink-0 items-center gap-2 rounded-full border-2 border-ink/15 px-6 text-lg font-semibold text-ink hover:border-ink"
+            >
+              Ver los {TESTIMONIALS.length} testimonios
+              <Icon name="arrow-right" className="h-5 w-5" />
+            </Link>
+          </Reveal>
+          <Reveal delay={100} className="mt-12">
+            <TestimonialCarousel items={FEATURED_TESTIMONIALS} />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 6. Qué incluye */}
       <section id="que-incluye" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <div id="membresia-exclusiva" className="mx-auto max-w-[1240px]">
           <Reveal>
@@ -261,7 +251,7 @@ export default async function InicioPropuesta() {
         </div>
       </section>
 
-      {/* 5. Cómo funciona */}
+      {/* 7. Cómo funciona */}
       <section className="px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-[1240px]">
           <Reveal>
@@ -297,7 +287,7 @@ export default async function InicioPropuesta() {
         </div>
       </section>
 
-      {/* 6. Nuestro equipo (vista previa) */}
+      {/* 8. Nuestro equipo (vista previa) */}
       <section className="px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-[1240px]">
           <Reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -334,7 +324,7 @@ export default async function InicioPropuesta() {
         </div>
       </section>
 
-      {/* 7. Contenido reciente (desde Supabase) */}
+      {/* 9. Contenido reciente (desde Supabase) */}
       {latest.length > 0 && (
         <section id="cursos-destacados" className="px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
           <div className="mx-auto max-w-[1240px]">
@@ -359,29 +349,7 @@ export default async function InicioPropuesta() {
         </section>
       )}
 
-      {/* 8. Testimonios */}
-      <section className="px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-        <div className="mx-auto max-w-[1240px]">
-          <Reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <SectionHeading
-              eyebrow="Historias reales"
-              title="Lo que dicen nuestros pacientes"
-            />
-            <Link
-              href="/testimonios"
-              className="inline-flex h-14 shrink-0 items-center gap-2 rounded-full border-2 border-ink/15 px-6 text-lg font-semibold text-ink hover:border-ink"
-            >
-              Ver los {TESTIMONIALS.length} testimonios
-              <Icon name="arrow-right" className="h-5 w-5" />
-            </Link>
-          </Reveal>
-          <Reveal delay={100} className="mt-12">
-            <TestimonialCarousel items={FEATURED_TESTIMONIALS} />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 9. Muestra gratis: ejercicio de respiración + ¿Qué te está pasando? */}
+      {/* 10. Muestra gratis: ejercicio de respiración + ¿Qué te está pasando? */}
       <section id="respira" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <Reveal className="mx-auto max-w-[1240px]">
           <p className="mx-auto mb-10 max-w-2xl text-center font-display text-2xl leading-snug text-ink sm:text-3xl">
@@ -391,7 +359,7 @@ export default async function InicioPropuesta() {
         </Reveal>
       </section>
 
-      {/* 9b. ¿Qué te está pasando? (interactivo) */}
+      {/* 10b. ¿Qué te está pasando? (interactivo) */}
       <section className="px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-[1240px]">
           <Reveal>
@@ -407,7 +375,7 @@ export default async function InicioPropuesta() {
         </div>
       </section>
 
-      {/* 10. Membresía mensual */}
+      {/* 11. Membresía mensual */}
       <section id="precio-membresia" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <Reveal className="mx-auto max-w-[1040px]">
           <div className="overflow-hidden rounded-[2.5rem] bg-white shadow-[0_30px_80px_rgba(11,31,58,0.12)]">
@@ -458,7 +426,7 @@ export default async function InicioPropuesta() {
         </Reveal>
       </section>
 
-      {/* 11. Terapia personalizada (servicios reales del centro) */}
+      {/* 12. Terapia personalizada (servicios reales del centro) */}
       <section id="terapia" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
         <Reveal>
           <TherapyCTA
@@ -468,7 +436,7 @@ export default async function InicioPropuesta() {
         </Reveal>
       </section>
 
-      {/* 12. Preguntas frecuentes */}
+      {/* 13. Preguntas frecuentes */}
       <FAQSection />
       </div>
     </>
