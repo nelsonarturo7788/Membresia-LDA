@@ -42,13 +42,11 @@ export function HeroPropuesta() {
     <section id="hero-principal" className="relative overflow-hidden">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
-      {/* Cielo: claro arriba, azul en el centro, y se disuelve en el fondo de la página */}
+      {/* Cielo muy suave para que se vea el fondo en movimiento de la página */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#f7f5f0_0%,#e3eef6_35%,#cfe3f2_62%,rgba(247,245,240,0)_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(247,245,240,0.55)_0%,rgba(227,238,246,0.25)_45%,rgba(247,245,240,0)_100%)]"
       />
-      <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-1/3 h-[28rem] w-[28rem] rounded-full bg-[#e4dcf3] opacity-60 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/4 h-[30rem] w-[30rem] rounded-full bg-[#d6efe2] opacity-70 blur-3xl" />
 
       <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-8 px-5 pb-6 pt-24 sm:px-6 lg:min-h-[92vh] lg:grid-cols-12 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-28">
         {/* Izquierda: logo animado (computador) + título */}

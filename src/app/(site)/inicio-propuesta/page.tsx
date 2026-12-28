@@ -1,6 +1,7 @@
 import { HeroPropuesta } from '@/components/inicio-propuesta/HeroPropuesta';
 import { HistoriaNelson } from '@/components/inicio-propuesta/HistoriaNelson';
 import { QueHacemos } from '@/components/inicio-propuesta/QueHacemos';
+import { AuroraFondo } from '@/components/inicio-propuesta/AuroraFondo';
 import { FAQSection } from '@/components/FAQSection';
 import TherapyCTA from '@/components/TherapyCTA';
 import Link from 'next/link';
@@ -136,6 +137,9 @@ export default async function InicioPropuesta() {
   return (
     <>
       <div className="relative overflow-hidden bg-[linear-gradient(180deg,#f7f5f0_0%,#eef5f1_16%,#f7f5f0_30%,#edf3f8_46%,#f3eff7_62%,#eef5f1_80%,#f7f5f0_100%)]">
+      {/* Fondo vivo: manchas de color que se mueven despacio detrás de todo */}
+      <AuroraFondo />
+      <div className="relative z-[1]">
 
       {/* 1. Portada: "Supera la ansiedad sin medicinas" (boceto de Nicolás) */}
       <HeroPropuesta />
@@ -438,6 +442,7 @@ export default async function InicioPropuesta() {
 
       {/* 13. Preguntas frecuentes */}
       <FAQSection />
+      </div>
       </div>
     </>
   );
