@@ -107,7 +107,7 @@ export function HeroPropuesta() {
               src="/inicio-propuesta/nelson-consultorio.webp"
               width={895}
               height={1120}
-              className="block aspect-[2/1] w-full object-cover object-[50%_16%]"
+              className="block aspect-[4/3] w-full object-cover object-[50%_8%]"
             />
             <span
               className="lp-pop absolute bottom-4 left-4 hidden items-center gap-2 rounded-full bg-white/90 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-ink shadow-[0_10px_26px_rgba(11,31,58,0.14)] backdrop-blur"
