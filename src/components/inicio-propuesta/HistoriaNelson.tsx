@@ -9,7 +9,7 @@ import { Icon } from '../ui/Icon';
  */
 export function HistoriaNelson() {
   return (
-    <section id="quien-soy" className="scroll-mt-24 px-5 pb-16 pt-6 sm:px-6 lg:px-10 lg:py-24">
+    <section id="quien-soy" className="scroll-mt-24 px-5 pb-16 pt-4 sm:px-6 lg:px-10 lg:py-24">
       <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-12 lg:grid-cols-12">
         <Reveal className="hidden lg:col-span-5 lg:block">
           <div className="overflow-hidden rounded-[2rem] shadow-[0_30px_70px_rgba(11,31,58,0.14)]">

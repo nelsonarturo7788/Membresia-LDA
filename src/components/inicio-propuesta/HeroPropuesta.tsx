@@ -48,7 +48,7 @@ export function HeroPropuesta() {
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(247,245,240,0.55)_0%,rgba(227,238,246,0.25)_45%,rgba(247,245,240,0)_100%)]"
       />
 
-      <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-8 px-5 pb-6 pt-24 sm:px-6 lg:min-h-[92vh] lg:grid-cols-12 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-28">
+      <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-5 px-5 pb-2 pt-[88px] sm:gap-8 sm:px-6 lg:min-h-[92vh] lg:grid-cols-12 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-28">
         {/* Izquierda: logo animado (computador) + título */}
         <div className="lg:col-span-6">
           <div className="hidden w-full max-w-[400px] lg:block" dangerouslySetInnerHTML={{ __html: LOGO_SVG }} />
@@ -107,10 +107,10 @@ export function HeroPropuesta() {
               src="/inicio-propuesta/nelson-consultorio.webp"
               width={895}
               height={1120}
-              className="block aspect-[4/5] w-full object-cover object-[50%_20%] sm:aspect-[5/4]"
+              className="block aspect-[2/1] w-full object-cover object-[50%_16%]"
             />
             <span
-              className="lp-pop absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-white/90 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-ink shadow-[0_10px_26px_rgba(11,31,58,0.14)] backdrop-blur"
+              className="lp-pop absolute bottom-4 left-4 hidden items-center gap-2 rounded-full bg-white/90 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-ink shadow-[0_10px_26px_rgba(11,31,58,0.14)] backdrop-blur"
               style={delay(1.1)}
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#d6006f1f] text-[#d6006f]">
