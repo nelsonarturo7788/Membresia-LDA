@@ -1,5 +1,7 @@
-import { AnimatedLogoIntro } from '@/components/AnimatedLogoIntro';
-import { Hero } from '@/components/Hero';
+import { HeroPropuesta } from '@/components/inicio-propuesta/HeroPropuesta';
+import { HistoriaNelson } from '@/components/inicio-propuesta/HistoriaNelson';
+import { QueHacemos } from '@/components/inicio-propuesta/QueHacemos';
+import { AuroraFondo } from '@/components/inicio-propuesta/AuroraFondo';
 import { FAQSection } from '@/components/FAQSection';
 import TherapyCTA from '@/components/TherapyCTA';
 import Link from 'next/link';
@@ -51,6 +53,25 @@ const formats: { name: string; icon: IconName; color: string; text: string }[] =
     icon: 'book',
     color: '#d6006f',
     text: 'Lecturas cortas para entender y repasar los conceptos clave cuando lo necesites.',
+  },
+];
+
+const ways: { name: string; icon: IconName; color: string; text: string; cta: string; href: string }[] = [
+  {
+    name: 'Terapia con un psicólogo',
+    icon: 'chat',
+    color: '#12a04a',
+    text: 'Valoración inicial, plan de tratamiento personalizado y sesiones online 1 a 1 o en grupo.',
+    cta: 'Agendar valoración',
+    href: '#terapia',
+  },
+  {
+    name: 'Membresía',
+    icon: 'play',
+    color: '#2b93d1',
+    text: `Videos, audios guiados, guías en PDF y artículos para trabajar tu ansiedad desde casa, por ${MEMBERSHIP_PRICE_LABEL} al mes.`,
+    cta: 'Ver qué incluye',
+    href: '#que-incluye',
   },
 ];
 
@@ -124,40 +145,101 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
   return (
     <>
-      {/* 1. Animación de entrada del logo (se mantiene tal cual) */}
-      <AnimatedLogoIntro />
-
-      {/* Fondo de toda la portada: degradado suave de colores calmantes (cielo, menta, lavanda, crema)
-          para que las secciones se fundan entre sí en vez de verse como cajas sueltas */}
       <div className="relative overflow-hidden bg-[linear-gradient(180deg,#f7f5f0_0%,#eef5f1_16%,#f7f5f0_30%,#edf3f8_46%,#f3eff7_62%,#eef5f1_80%,#f7f5f0_100%)]">
+      {/* Fondo vivo: manchas de color que se mueven despacio detrás de todo */}
+      <AuroraFondo />
+      <div className="relative z-[1]">
 
-      {/* 2. Presentación */}
-      <Hero />
+      {/* 1. Portada: "Supera la ansiedad sin medicinas" (boceto de Nicolás) */}
+      <HeroPropuesta />
 
-      {/* 3. Ejercicio de respiración interactivo */}
-      <section id="respira" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-        <Reveal className="mx-auto max-w-[1240px]">
-          <BreathingExercise open />
-        </Reveal>
-      </section>
+      {/* 2. "Yo superé la ansiedad…": la historia de Nelson (boceto de Nicolás) */}
+      <HistoriaNelson />
 
-      {/* 4. ¿Qué te está pasando? (interactivo) */}
-      <section className="px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
+      {/* 3. ¿Qué hacemos? Psicología en línea + tarjeta de la membresía (boceto de Nicolás) */}
+      <QueHacemos />
+
+      {/* 4. Quiénes somos: Qué es Libre de Ansiedad: el centro y sus dos formas de acompañar */}
+      <section id="que-es" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-[1240px]">
           <Reveal>
             <SectionHeading
-              eyebrow="Encuentra tu punto de partida"
-              title="¿Qué te está pasando?"
-              text="Toca la opción que más se parece a lo que vives y mira cómo te ayuda la membresía."
+              eyebrow="Qué es Libre de Ansiedad"
+              title="Un centro de psicología para la ansiedad, con dos formas de acompañarte"
+              text={`${CLINIC.name} es un centro de psicología online con un equipo de psicólogos clínicos especializados en ansiedad, estrés y trastornos emocionales. Trabajamos con Terapia Cognitivo-Conductual (TCC) y otras metodologías validadas por la ciencia, sin medicamentos.`}
             />
           </Reveal>
+          <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-2">
+            {ways.map((w, i) => (
+              <Reveal key={w.name} delay={i * 90} className="h-full">
+                <div className="flex h-full flex-col border-t-2 pt-6" style={{ borderColor: `${w.color}55` }}>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: `${w.color}1f`, color: w.color }}>
+                    <Icon name={w.icon} className="h-6 w-6" />
+                  </span>
+                  <h3 className="mt-5 font-display text-2xl text-ink">{w.name}</h3>
+                  <p className="mt-2 max-w-lg flex-1 text-lg leading-relaxed text-body">{w.text}</p>
+                  <a
+                    href={w.href}
+                    className="group mt-6 inline-flex h-12 w-fit items-center gap-2 rounded-full border-2 border-ink/15 px-6 text-lg font-semibold text-ink hover:border-ink"
+                  >
+                    {w.cta}
+                    <Icon name="arrow-right" className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </a>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={150} className="mt-14">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-calm">Áreas que trabaja el centro</p>
+            <ul className="mt-5 flex flex-wrap gap-2.5" aria-label="Áreas que trabaja el centro">
+              {CLINIC_TOPICS.map((topic) => (
+                <li key={topic} className="rounded-full border border-ink/15 bg-white/50 px-4 py-2 text-base text-ink backdrop-blur">
+                  {topic}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+
+        {/* Cifras publicadas por el centro, animadas */}
+        <dl className="mx-auto mt-14 grid max-w-[1240px] grid-cols-2 gap-y-10 border-y border-ink/10 py-10 lg:grid-cols-4">
+          {CLINIC_STATS.map((stat, i) => (
+            <Reveal key={stat.label} delay={i * 80} className="lg:border-l lg:border-ink/10 lg:first:border-l-0">
+              <div className="h-full px-4 text-center">
+                <dt className="sr-only">{stat.label}</dt>
+                <dd>
+                  <CountUp value={stat.value} className="block font-display text-4xl text-ink sm:text-5xl" />
+                  <span className="mt-2 block text-base leading-snug text-body">{stat.label}</span>
+                </dd>
+              </div>
+            </Reveal>
+          ))}
+        </dl>
+      </section>
+
+      {/* 5. Testimonios */}
+      <section className="px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
+        <div className="mx-auto max-w-[1240px]">
+          <Reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <SectionHeading
+              eyebrow="Historias reales"
+              title="Lo que dicen nuestros pacientes"
+            />
+            <Link
+              href="/testimonios"
+              className="inline-flex h-14 shrink-0 items-center gap-2 rounded-full border-2 border-ink/15 px-6 text-lg font-semibold text-ink hover:border-ink"
+            >
+              Ver los {TESTIMONIALS.length} testimonios
+              <Icon name="arrow-right" className="h-5 w-5" />
+            </Link>
+          </Reveal>
           <Reveal delay={100} className="mt-12">
-            <SituationPicker />
+            <TestimonialCarousel items={FEATURED_TESTIMONIALS} />
           </Reveal>
         </div>
       </section>
 
-      {/* 5. Qué incluye */}
+      {/* 6. Qué incluye */}
       <section id="que-incluye" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <div id="membresia-exclusiva" className="mx-auto max-w-[1240px]">
           <Reveal>
@@ -182,7 +264,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </div>
       </section>
 
-      {/* 6. Cómo funciona */}
+      {/* 7. Cómo funciona */}
       <section className="px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-[1240px]">
           <Reveal>
@@ -216,69 +298,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             </Link>
           </Reveal>
         </div>
-      </section>
-
-      {/* 7. Quién soy (texto real de la web oficial) */}
-      <section id="quien-soy" className="relative scroll-mt-24 overflow-hidden px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-        {/* Bloque del texto + foto. La foto solo ocupa la altura de este bloque (no la de las cifras). */}
-        <div className="relative">
-          {/* Foto a sangre a la derecha: desvanecida hacia el texto y arriba/abajo */}
-          <div aria-hidden="true" className="absolute inset-y-0 right-[-2.5rem] hidden w-[42%] [mask-image:linear-gradient(180deg,transparent_0%,#000_14%,#000_84%,transparent_100%)] lg:block">
-            <img
-              src="/nelson-quien-soy.jpg"
-              alt=""
-              className="h-full w-full object-cover object-[58%_center] [mask-image:linear-gradient(90deg,transparent_0%,#000_16%)]"
-            />
-          </div>
-
-          <div className="relative mx-auto flex max-w-[1240px] flex-col lg:block">
-            <Reveal className="max-w-[640px] lg:py-6">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-calm">Quién soy</p>
-              <blockquote className="mt-5 font-display text-[1.85rem] leading-snug text-ink sm:text-[2.3rem]">
-                “Soy psicólogo, especialista en el tratamiento de la ansiedad, pero también fui uno de los afectados.
-                Quiero ayudarte a que seas una persona mucho más fuerte, inteligente y calmada para que seas libre y
-                reemprendas tus sueños.”
-              </blockquote>
-              <p className="mt-6 font-semibold text-ink">
-                Nelson Arturo <span className="font-normal text-body">· Psicólogo especialista en ansiedad, fundador</span>
-              </p>
-              <p className="mt-6 text-lg leading-relaxed text-body">
-                {CLINIC.name} es un centro de psicología online con un equipo de psicólogos clínicos especializados en
-                ansiedad, estrés y trastornos emocionales. Trabajamos con Terapia Cognitivo-Conductual (TCC) y otras
-                metodologías validadas por la ciencia, sin medicamentos.
-              </p>
-              <ul className="mt-8 flex flex-wrap gap-2.5" aria-label="Áreas que trabaja el centro">
-                {CLINIC_TOPICS.map((topic) => (
-                  <li key={topic} className="rounded-full border border-ink/15 bg-white/50 px-4 py-2 text-base text-ink backdrop-blur">
-                    {topic}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-
-            {/* En el celular: la foto arriba del texto */}
-            <img
-              src="/nelson-quien-soy.jpg"
-              alt="Psic. Nelson Arturo"
-              className="-order-1 mx-auto mb-8 aspect-[4/5] w-full max-w-md object-cover object-[70%_center] [mask-image:radial-gradient(ellipse_at_center,#000_45%,transparent_71%)] lg:hidden"
-            />
-          </div>
-        </div>
-
-        {/* Cifras publicadas por el centro, animadas */}
-        <dl className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-y-10 border-y border-ink/10 py-10 lg:grid-cols-4">
-          {CLINIC_STATS.map((stat, i) => (
-            <Reveal key={stat.label} delay={i * 80} className="lg:border-l lg:border-ink/10 lg:first:border-l-0">
-              <div className="h-full px-4 text-center">
-                <dt className="sr-only">{stat.label}</dt>
-                <dd>
-                  <CountUp value={stat.value} className="block font-display text-4xl text-ink sm:text-5xl" />
-                  <span className="mt-2 block text-base leading-snug text-body">{stat.label}</span>
-                </dd>
-              </div>
-            </Reveal>
-          ))}
-        </dl>
       </section>
 
       {/* 8. Nuestro equipo (vista previa) */}
@@ -343,29 +362,33 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </section>
       )}
 
-      {/* 10. Testimonios */}
+      {/* 10. Muestra gratis: ejercicio de respiración + ¿Qué te está pasando? */}
+      <section id="respira" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
+        <Reveal className="mx-auto max-w-[1240px]">
+          <p className="mx-auto mb-10 max-w-2xl text-center font-display text-2xl leading-snug text-ink sm:text-3xl">
+            La ansiedad se entiende y se aprende a manejar. Pruébalo gratis antes de suscribirte.
+          </p>
+          <BreathingExercise open />
+        </Reveal>
+      </section>
+
+      {/* 10b. ¿Qué te está pasando? (interactivo) */}
       <section className="px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-[1240px]">
-          <Reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <Reveal>
             <SectionHeading
-              eyebrow="Historias reales"
-              title="Lo que dicen nuestros pacientes"
+              eyebrow="Encuentra tu punto de partida"
+              title="¿Qué te está pasando?"
+              text="Toca la opción que más se parece a lo que vives y mira cómo te ayuda la membresía."
             />
-            <Link
-              href="/testimonios"
-              className="inline-flex h-14 shrink-0 items-center gap-2 rounded-full border-2 border-ink/15 px-6 text-lg font-semibold text-ink hover:border-ink"
-            >
-              Ver los {TESTIMONIALS.length} testimonios
-              <Icon name="arrow-right" className="h-5 w-5" />
-            </Link>
           </Reveal>
           <Reveal delay={100} className="mt-12">
-            <TestimonialCarousel items={FEATURED_TESTIMONIALS} />
+            <SituationPicker />
           </Reveal>
         </div>
       </section>
 
-      {/* 11. Precio */}
+      {/* 11. Membresía mensual */}
       <section id="precio-membresia" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
         <Reveal className="mx-auto max-w-[1040px]">
           <div className="overflow-hidden rounded-[2.5rem] bg-white shadow-[0_30px_80px_rgba(11,31,58,0.12)]">
@@ -416,8 +439,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </Reveal>
       </section>
 
-      {/* 12. Acompañamiento 1 a 1 (servicios reales del centro) */}
-      <section className="px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+      {/* 12. Terapia personalizada (servicios reales del centro) */}
+      <section id="terapia" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
         <Reveal>
           <TherapyCTA
             title="¿Prefieres un acompañamiento personalizado?"
@@ -428,6 +451,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
       {/* 13. Preguntas frecuentes */}
       <FAQSection />
+      </div>
       </div>
     </>
   );

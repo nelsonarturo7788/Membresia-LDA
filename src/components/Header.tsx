@@ -25,8 +25,9 @@ const NAV: { href: string; label: string; icon: IconName; match: (p: string) => 
 
 export function Header() {
   const pathname = usePathname();
-  const isHome = pathname === '/';
-  const animatedLogo = pathname === '/inicio-propuesta';
+  // Página con la intro animada del logo (el inicio anterior): el menú aparece al terminar
+  const isHome = pathname === '/inicio-anterior';
+  const animatedLogo = pathname === '/';
   const [isScrolled, setIsScrolled] = useState(false);
   const [homeRevealed, setHomeRevealed] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ email?: string } | null>(null);
