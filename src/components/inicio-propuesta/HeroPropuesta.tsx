@@ -101,14 +101,13 @@ export function HeroPropuesta() {
         {/* Derecha: Nelson llega desde la derecha */}
         <div className="relative lg:col-span-6 lg:self-end">
           {/* Celular: foto en una tarjeta redondeada, como en el boceto */}
-          <div className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(160deg,#dcebf6_0%,#c9e0f1_55%,#d9efe3_100%)] shadow-[0_24px_60px_rgba(11,31,58,0.12)] lg:hidden">
+          <div className="lp-arrive relative overflow-hidden rounded-[2rem] shadow-[0_24px_60px_rgba(11,31,58,0.14)] lg:hidden" style={delay(0.3)}>
             <img
-              alt="Psic. Nelson Arturo, fundador de Libre de Ansiedad"
-              src="/inicio-propuesta/nelson-arturo.webp"
-              width={655}
-              height={864}
-              className="lp-arrive relative mx-auto -mb-1 h-[340px] w-auto pt-5 sm:h-[420px]"
-              style={delay(0.3)}
+              alt="Psic. Nelson Arturo, fundador de Libre de Ansiedad, en su consultorio"
+              src="/inicio-propuesta/nelson-consultorio.webp"
+              width={895}
+              height={1120}
+              className="block aspect-[4/5] w-full object-cover object-[50%_20%] sm:aspect-[5/4]"
             />
             <span
               className="lp-pop absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-white/90 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-ink shadow-[0_10px_26px_rgba(11,31,58,0.14)] backdrop-blur"
@@ -123,15 +122,13 @@ export function HeroPropuesta() {
 
           {/* Computador: recorte a sangre con las ideas clave a la izquierda */}
           <div className="relative hidden lg:block">
-            <div className="relative ml-auto mr-[-4%] w-full max-w-[400px]">
-              <div aria-hidden="true" className="absolute inset-x-[10%] bottom-0 top-[16%] rounded-t-full bg-white/50 blur-2xl" />
+            <div className="lp-arrive relative ml-auto w-full max-w-[430px] overflow-hidden rounded-[2.25rem] shadow-[0_30px_70px_rgba(11,31,58,0.18)] ring-1 ring-white/60" style={delay(0.35)}>
               <img
-                alt="Psic. Nelson Arturo, fundador de Libre de Ansiedad"
-                src="/inicio-propuesta/nelson-arturo.webp"
-                width={655}
-                height={864}
-                className="lp-arrive relative mx-auto w-full [mask-image:linear-gradient(180deg,#000_82%,transparent)]"
-                style={delay(0.35)}
+                alt="Psic. Nelson Arturo, fundador de Libre de Ansiedad, en su consultorio"
+                src="/inicio-propuesta/nelson-consultorio.webp"
+                width={895}
+                height={1120}
+                className="block aspect-[4/5] w-full object-cover"
               />
             </div>
             <ul>
