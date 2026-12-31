@@ -1,6 +1,7 @@
 import { HeroPropuesta } from '@/components/inicio-propuesta/HeroPropuesta';
 import { HistoriaNelson } from '@/components/inicio-propuesta/HistoriaNelson';
 import { QueHacemos } from '@/components/inicio-propuesta/QueHacemos';
+import { TestimoniosPropuesta } from '@/components/inicio-propuesta/TestimoniosPropuesta';
 import { AuroraFondo } from '@/components/inicio-propuesta/AuroraFondo';
 import { FAQSection } from '@/components/FAQSection';
 import TherapyCTA from '@/components/TherapyCTA';
@@ -11,7 +12,6 @@ import ContentCard from '@/components/ContentCard';
 import { BreathingExercise } from '@/components/BreathingExercise';
 import { SituationPicker } from '@/components/SituationPicker';
 import { Reveal } from '@/components/ui/Reveal';
-import { CountUp } from '@/components/ui/CountUp';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { createServerClient } from '@supabase/ssr';
@@ -20,9 +20,7 @@ import { CONTENT_CARD_COLUMNS, EPAYCO_PLAN_URL, MEMBERSHIP_PRICE_LABEL } from '@
 import { toContentCard } from '@/lib/contentCards';
 import { getCoursesWithCounts, selectStandalone } from '@/lib/courses';
 import CourseCard from '@/components/CourseCard';
-import { CLINIC, CLINIC_STATS, CLINIC_TOPICS } from '@/lib/clinic';
-import { TestimonialCarousel } from '@/components/TestimonialCarousel';
-import { FEATURED_TESTIMONIALS, TESTIMONIALS } from '@/lib/testimonials';
+import { CLINIC_TOPICS } from '@/lib/clinic';
 import { TEAM } from '@/lib/team';
 
 export const revalidate = 0;
@@ -53,25 +51,6 @@ const formats: { name: string; icon: IconName; color: string; text: string }[] =
     icon: 'book',
     color: '#d6006f',
     text: 'Lecturas cortas para entender y repasar los conceptos clave cuando lo necesites.',
-  },
-];
-
-const ways: { name: string; icon: IconName; color: string; text: string; cta: string; href: string }[] = [
-  {
-    name: 'Terapia con un psicólogo',
-    icon: 'chat',
-    color: '#12a04a',
-    text: 'Valoración inicial, plan de tratamiento personalizado y sesiones online 1 a 1 o en grupo.',
-    cta: 'Agendar valoración',
-    href: '#terapia',
-  },
-  {
-    name: 'Membresía',
-    icon: 'play',
-    color: '#2b93d1',
-    text: `Videos, audios guiados, guías en PDF y artículos para trabajar tu ansiedad desde casa, por ${MEMBERSHIP_PRICE_LABEL} al mes.`,
-    cta: 'Ver qué incluye',
-    href: '#que-incluye',
   },
 ];
 
@@ -159,85 +138,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       {/* 3. ¿Qué hacemos? Psicología en línea + tarjeta de la membresía (boceto de Nicolás) */}
       <QueHacemos />
 
-      {/* 4. Quiénes somos: Qué es Libre de Ansiedad: el centro y sus dos formas de acompañar */}
-      <section id="que-es" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-        <div className="mx-auto max-w-[1240px]">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Qué es Libre de Ansiedad"
-              title="Un centro de psicología para la ansiedad, con dos formas de acompañarte"
-              text={`${CLINIC.name} es un centro de psicología online con un equipo de psicólogos clínicos especializados en ansiedad, estrés y trastornos emocionales. Trabajamos con Terapia Cognitivo-Conductual (TCC) y otras metodologías validadas por la ciencia, sin medicamentos.`}
-            />
-          </Reveal>
-          <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-2">
-            {ways.map((w, i) => (
-              <Reveal key={w.name} delay={i * 90} className="h-full">
-                <div className="flex h-full flex-col border-t-2 pt-6" style={{ borderColor: `${w.color}55` }}>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: `${w.color}1f`, color: w.color }}>
-                    <Icon name={w.icon} className="h-6 w-6" />
-                  </span>
-                  <h3 className="mt-5 font-display text-2xl text-ink">{w.name}</h3>
-                  <p className="mt-2 max-w-lg flex-1 text-lg leading-relaxed text-body">{w.text}</p>
-                  <a
-                    href={w.href}
-                    className="group mt-6 inline-flex h-12 w-fit items-center gap-2 rounded-full border-2 border-ink/15 px-6 text-lg font-semibold text-ink hover:border-ink"
-                  >
-                    {w.cta}
-                    <Icon name="arrow-right" className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                  </a>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal delay={150} className="mt-14">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-calm">Áreas que trabaja el centro</p>
-            <ul className="mt-5 flex flex-wrap gap-2.5" aria-label="Áreas que trabaja el centro">
-              {CLINIC_TOPICS.map((topic) => (
-                <li key={topic} className="rounded-full border border-ink/15 bg-white/50 px-4 py-2 text-base text-ink backdrop-blur">
-                  {topic}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
-
-        {/* Cifras publicadas por el centro, animadas */}
-        <dl className="mx-auto mt-14 grid max-w-[1240px] grid-cols-2 gap-y-10 border-y border-ink/10 py-10 lg:grid-cols-4">
-          {CLINIC_STATS.map((stat, i) => (
-            <Reveal key={stat.label} delay={i * 80} className="lg:border-l lg:border-ink/10 lg:first:border-l-0">
-              <div className="h-full px-4 text-center">
-                <dt className="sr-only">{stat.label}</dt>
-                <dd>
-                  <CountUp value={stat.value} className="block font-display text-4xl text-ink sm:text-5xl" />
-                  <span className="mt-2 block text-base leading-snug text-body">{stat.label}</span>
-                </dd>
-              </div>
-            </Reveal>
-          ))}
-        </dl>
-      </section>
-
-      {/* 5. Testimonios */}
-      <section className="px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-        <div className="mx-auto max-w-[1240px]">
-          <Reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <SectionHeading
-              eyebrow="Historias reales"
-              title="Lo que dicen nuestros pacientes"
-            />
-            <Link
-              href="/testimonios"
-              className="inline-flex h-14 shrink-0 items-center gap-2 rounded-full border-2 border-ink/15 px-6 text-lg font-semibold text-ink hover:border-ink"
-            >
-              Ver los {TESTIMONIALS.length} testimonios
-              <Icon name="arrow-right" className="h-5 w-5" />
-            </Link>
-          </Reveal>
-          <Reveal delay={100} className="mt-12">
-            <TestimonialCarousel items={FEATURED_TESTIMONIALS} />
-          </Reveal>
-        </div>
-      </section>
+      {/* 4. Testimonios: cifras del centro + tarjetas deslizables */}
+      <TestimoniosPropuesta />
 
       {/* 6. Qué incluye */}
       <section id="que-incluye" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
@@ -316,6 +218,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               Conocer al equipo
               <Icon name="arrow-right" className="h-5 w-5" />
             </Link>
+          </Reveal>
+          <Reveal delay={80} className="mt-8">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-calm">Áreas que trabajamos</p>
+            <ul className="mt-4 flex flex-wrap gap-2.5" aria-label="Áreas que trabajamos">
+              {CLINIC_TOPICS.map((topic) => (
+                <li key={topic} className="rounded-full border border-ink/15 bg-white/50 px-4 py-2 text-base text-ink backdrop-blur">
+                  {topic}
+                </li>
+              ))}
+            </ul>
           </Reveal>
           <div className="mt-12 grid max-w-[960px] grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
             {TEAM.map((m, i) => (
