@@ -12,7 +12,7 @@ export function CarruselAuto({
   children,
   className,
   label,
-  intervalo = 4500,
+  intervalo = 3000,
   pausa = 9000,
 }: {
   children: ReactNode;
