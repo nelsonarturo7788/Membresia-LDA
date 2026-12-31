@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { Reveal } from '../ui/Reveal';
 import { Icon } from '../ui/Icon';
 import { EPAYCO_PLAN_URL, MEMBERSHIP_PRICE_LABEL } from '@/lib/membership';
-import { TEAM } from '@/lib/team';
 
 const LOGO_COLORS = ['#12a04a', '#8dc42a', '#eeab52', '#ec6f31', '#e8363b', '#d6006f', '#b0106a', '#2b93d1', '#133a73'];
 
@@ -12,8 +11,17 @@ const MEMBERSHIP_POINTS = [
   'Sesiones en vivo conmigo una vez por semana.',
 ];
 
-/** Psicóloga real del equipo para la ilustración de la videollamada. */
-const onCall = TEAM.find((m) => !m.founder) ?? TEAM[0];
+/**
+ * Fotos de la videollamada (formato 16:10, igual que la pantalla). Se alternan con
+ * un fundido suave y un leve acercamiento, como si fuera la misma llamada.
+ */
+const CALL_CSS = `
+.lp-call img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: lp-call-zoom 14s ease-in-out infinite alternate; }
+.lp-call .b { opacity: 0; animation: lp-call-fade 14s ease-in-out infinite, lp-call-zoom 14s ease-in-out infinite alternate-reverse; }
+@keyframes lp-call-fade { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes lp-call-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .lp-call img { animation: none; } .lp-call .b { animation: none; opacity: 0; } }
+`;
 
 /** Portátil con una videollamada: dibujado con CSS y una foto real del equipo. */
 function VideoCall() {
@@ -22,11 +30,15 @@ function VideoCall() {
       {/* Pantalla */}
       <div className="rounded-t-[1.4rem] bg-[#16243a] p-2.5 pb-3 shadow-[0_30px_70px_rgba(11,31,58,0.22)] sm:p-3">
         <div className="relative aspect-[16/10] overflow-hidden rounded-[0.9rem] bg-[#dfe7ee]">
-          <img
-            src={onCall.photo}
-            alt={`${onCall.name}, psicóloga de Libre de Ansiedad, en una sesión online`}
-            className="h-full w-full object-cover object-[50%_12%]"
-          />
+          <style dangerouslySetInnerHTML={{ __html: CALL_CSS }} />
+          <div
+            role="img"
+            aria-label="Ingrid Argüello y Nelson Arturo, psicólogos de Libre de Ansiedad, en sesiones online"
+            className="lp-call absolute inset-0"
+          >
+            <img src="/inicio-propuesta/videollamada-ingrid.webp" alt="" width={1280} height={800} />
+            <img src="/inicio-propuesta/videollamada-nelson.webp" alt="" width={1280} height={800} className="b" loading="lazy" />
+          </div>
           {/* Indicador de sesión en vivo */}
           <span className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/45 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
             <span className="relative flex h-2 w-2">
