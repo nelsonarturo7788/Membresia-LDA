@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Reveal } from '../ui/Reveal';
 import { Icon } from '../ui/Icon';
+import { CarruselAuto } from './CarruselAuto';
 import { CLINIC_STATS } from '@/lib/clinic';
 import { FEATURED_TESTIMONIALS, TESTIMONIALS, type Testimonial } from '@/lib/testimonials';
 
@@ -92,18 +93,18 @@ export function TestimoniosPropuesta() {
 
       {/* Tarjetas: deslizables en celular, cuadrícula en computador */}
       <Reveal delay={140}>
-        <ul
+        <CarruselAuto
           className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] sm:scroll-px-6 sm:px-6 lg:mx-auto lg:grid lg:max-w-[1240px] lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-10 [&::-webkit-scrollbar]:hidden"
-          aria-label="Testimonios de pacientes"
+          label="Testimonios de pacientes"
         >
           {FEATURED_TESTIMONIALS.map((t, i) => (
             <li key={t.id} className="w-[84%] shrink-0 snap-start sm:w-[46%] lg:w-auto">
               <Card t={t} i={i} />
             </li>
           ))}
-        </ul>
+        </CarruselAuto>
         <p className="mt-1 px-5 text-sm text-body lg:hidden" aria-hidden="true">
-          Desliza para ver más →
+          Pasan solos, o deslízalos tú →
         </p>
       </Reveal>
 
